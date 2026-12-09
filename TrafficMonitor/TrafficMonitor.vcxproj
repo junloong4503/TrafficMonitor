@@ -776,6 +776,9 @@
     <ClInclude Include="AppAlreadyRuningDlg.h" />
     <ClInclude Include="auto_start_helper.h" />
     <ClInclude Include="BaseDialog.h" />
+    <ClInclude Include="ProcessResourceMonitor.h" />
+    <ClInclude Include="ProcessNetworkMonitor.h" />
+    <ClInclude Include="ResourceUsageDlg.h" />
     <ClInclude Include="CalendarHelper.h" />
     <ClInclude Include="CAutoAdaptSettingsDlg.h" />
     <ClInclude Include="ClassicalTaskbarDlg.h" />
@@ -878,6 +881,9 @@
     <ClCompile Include="AppAlreadyRuningDlg.cpp" />
     <ClCompile Include="auto_start_helper.cpp" />
     <ClCompile Include="BaseDialog.cpp" />
+    <ClCompile Include="ProcessResourceMonitor.cpp" />
+    <ClCompile Include="ProcessNetworkMonitor.cpp" />
+    <ClCompile Include="ResourceUsageDlg.cpp" />
     <ClCompile Include="CalendarHelper.cpp" />
     <ClCompile Include="CAutoAdaptSettingsDlg.cpp" />
     <ClCompile Include="ClassicalTaskbarDlg.cpp" />

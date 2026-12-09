@@ -1145,6 +1145,9 @@ void CTaskBarDlg::OnInitMenu(CMenu* pMenu)
     //设置默认菜单项
     switch (theApp.m_taskbar_data.double_click_action)
     {
+    case DoubleClickAction::RESOURCE_USAGE:
+        pMenu->SetDefaultItem(ID_RESOURCE_USAGE);
+        break;
     case DoubleClickAction::CONNECTION_INFO:
         pMenu->SetDefaultItem(ID_NETWORK_INFO);
         break;
@@ -1219,7 +1222,8 @@ void CTaskBarDlg::OnMouseMove(UINT nFlags, CPoint point)
 void CTaskBarDlg::OnLButtonDblClk(UINT nFlags, CPoint point)
 {
     // TODO: 在此添加消息处理程序代码和/或调用默认值
-    if (CheckClickedItem(point) && m_clicked_item.IsPlugin() && m_clicked_item.PluginItem() != nullptr)
+    const bool item_clicked = CheckClickedItem(point);
+    if (item_clicked && m_clicked_item.IsPlugin() && m_clicked_item.PluginItem() != nullptr)
     {
         ITMPlugin* plugin = theApp.m_plugins.GetPluginByItem(m_clicked_item.PluginItem());
         if (plugin != nullptr && plugin->GetAPIVersion() >= 3)
@@ -1230,6 +1234,10 @@ void CTaskBarDlg::OnLButtonDblClk(UINT nFlags, CPoint point)
     }
     switch (theApp.m_taskbar_data.double_click_action)
     {
+    case DoubleClickAction::RESOURCE_USAGE:
+        if (auto* main = CTrafficMonitorDlg::Instance())
+            main->ShowResourceUsage(item_clicked && !m_clicked_item.IsPlugin() ? m_clicked_item.ItemType() : TDI_CPU);
+        break;
     case DoubleClickAction::CONNECTION_INFO:
         SendMessage(WM_COMMAND, ID_NETWORK_INFO);        //双击后弹出“连接详情”对话框
         break;
@@ -1275,6 +1283,12 @@ BOOL CTaskBarDlg::OnCommand(WPARAM wParam, LPARAM lParam)
 {
     // TODO: 在此添加专用代码和/或调用基类
     UINT uMsg = LOWORD(wParam);
+    if (uMsg == ID_RESOURCE_USAGE)
+    {
+        if (auto* main = CTrafficMonitorDlg::Instance())
+            main->ShowResourceUsage(!m_clicked_item.IsPlugin() ? m_clicked_item.ItemType() : TDI_CPU);
+        return TRUE;
+    }
     if (uMsg == ID_SELECT_ALL_CONNECTION || uMsg == ID_SELETE_CONNECTION
         || (uMsg > ID_SELECT_ALL_CONNECTION && uMsg <= ID_SELETE_CONNECTION_MAX))
     {

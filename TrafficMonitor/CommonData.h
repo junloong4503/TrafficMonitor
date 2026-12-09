@@ -88,7 +88,8 @@ enum class DoubleClickAction
     TASK_MANAGER,       //任务管理器
     SEPCIFIC_APP,       //指定应用程序
     CHANGE_SKIN,        //更换皮肤
-    NONE                //不执行任何动作
+    NONE,               //不执行任何动作
+    RESOURCE_USAGE      //资源占用列表（追加以保持已有配置的枚举值）
 };
 
 //颜色模式

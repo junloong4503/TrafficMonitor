@@ -385,6 +385,15 @@
     <ClInclude Include="BaseDialog.h">
       <Filter>源文件和头文件\对话框类\BaseDialog</Filter>
     </ClInclude>
+    <ClInclude Include="ProcessResourceMonitor.h">
+      <Filter>源文件和头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="ProcessNetworkMonitor.h">
+      <Filter>源文件和头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="ResourceUsageDlg.h">
+      <Filter>源文件和头文件\对话框类</Filter>
+    </ClInclude>
     <ClInclude Include="TaskbarDefaultStyle.h">
       <Filter>源文件和头文件\公共的类\TaskbarDefaultStyle</Filter>
     </ClInclude>
@@ -683,6 +692,15 @@
     </ClCompile>
     <ClCompile Include="BaseDialog.cpp">
       <Filter>源文件和头文件\对话框类\BaseDialog</Filter>
+    </ClCompile>
+    <ClCompile Include="ProcessResourceMonitor.cpp">
+      <Filter>源文件和头文件</Filter>
+    </ClCompile>
+    <ClCompile Include="ProcessNetworkMonitor.cpp">
+      <Filter>源文件和头文件</Filter>
+    </ClCompile>
+    <ClCompile Include="ResourceUsageDlg.cpp">
+      <Filter>源文件和头文件\对话框类</Filter>
     </ClCompile>
     <ClCompile Include="TaskbarDefaultStyle.cpp">
       <Filter>源文件和头文件\公共的类\TaskbarDefaultStyle</Filter>

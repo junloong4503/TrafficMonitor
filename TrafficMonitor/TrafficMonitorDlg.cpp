@@ -87,6 +87,7 @@ BEGIN_MESSAGE_MAP(CTrafficMonitorDlg, CDialog)
     ON_WM_RBUTTONUP()
     ON_WM_LBUTTONDOWN()
     ON_COMMAND(ID_NETWORK_INFO, &CTrafficMonitorDlg::OnNetworkInfo)
+    ON_COMMAND(ID_RESOURCE_USAGE, &CTrafficMonitorDlg::OnResourceUsage)
     ON_COMMAND(ID_ALWAYS_ON_TOP, &CTrafficMonitorDlg::OnAlwaysOnTop)
     ON_WM_INITMENUPOPUP()
     ON_COMMAND(ID_TRANSPARENCY_100, &CTrafficMonitorDlg::OnTransparency100)
@@ -2091,14 +2092,15 @@ void CTrafficMonitorDlg::OnRButtonUp(UINT nFlags, CPoint point)
     if (plugin != nullptr)
     {
         //将右键菜单中插件菜单的显示文本改为插件名
-        pContextMenu->ModifyMenu(17, MF_BYPOSITION, 17, plugin->GetInfo(ITMPlugin::TMI_NAME));
+        const int plugin_index = pContextMenu->GetMenuItemCount() - 1;
+        pContextMenu->ModifyMenu(plugin_index, MF_BYPOSITION, plugin_index, plugin->GetInfo(ITMPlugin::TMI_NAME));
         //获取插件图标
         HICON plugin_icon{};
         if (plugin->GetAPIVersion() >= 5)
             plugin_icon = (HICON)plugin->GetPluginIcon();
         //设置插件图标
         if (plugin_icon != nullptr)
-            CMenuIcon::AddIconToMenuItem(pContextMenu->GetSafeHmenu(), 17, TRUE, plugin_icon);
+            CMenuIcon::AddIconToMenuItem(pContextMenu->GetSafeHmenu(), plugin_index, TRUE, plugin_icon);
     }
     //更新插件子菜单
     theApp.UpdatePluginMenu(&theApp.m_main_menu_plugin_sub_menu, plugin, 2);
@@ -2133,6 +2135,23 @@ void CTrafficMonitorDlg::OnLButtonDown(UINT nFlags, CPoint point)
     CDialog::OnLButtonDown(nFlags, point);
 }
 
+
+void CTrafficMonitorDlg::ShowResourceUsage(DisplayItem item)
+{
+    ProcessResourceMetric metric = ProcessResourceMetric::Cpu;
+    if (item == TDI_MEMORY)
+        metric = ProcessResourceMetric::Memory;
+    else if (item == TDI_COMMITTED_MEMORY)
+        metric = ProcessResourceMetric::CommittedMemory;
+    else if (item == TDI_UP || item == TDI_DOWN || item == TDI_TOTAL_SPEED)
+        metric = ProcessResourceMetric::Network;
+    m_resource_usage_dlg.Show(metric, this);
+}
+
+void CTrafficMonitorDlg::OnResourceUsage()
+{
+    ShowResourceUsage();
+}
 
 void CTrafficMonitorDlg::OnNetworkInfo()
 {

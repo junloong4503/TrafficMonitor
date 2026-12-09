@@ -25,6 +25,7 @@
 #include "PdhHardwareQuery/GpuUsage.h"
 #include "PdhHardwareQuery/DiskUsage.h"
 #include "HistoryTrafficFile.h"
+#include "ResourceUsageDlg.h"
 
 // CTrafficMonitorDlg 对话框
 class CTrafficMonitorDlg : public CDialog
@@ -36,6 +37,7 @@ public:
     CTaskBarDlg* GetTaskbarWindow() const;
 
     static CTrafficMonitorDlg* Instance();
+    void ShowResourceUsage(DisplayItem item = TDI_CPU);
 
     // 对话框数据
 #ifdef AFX_DESIGN_TIME
@@ -56,6 +58,7 @@ protected:
     HICON m_hIcon;
     NOTIFYICONDATA m_ntIcon;    //通知区域图标
     CTaskBarDlg* m_tBarDlg{};     //任务栏窗口的指针
+    CResourceUsageDlg m_resource_usage_dlg;
 
     vector<NetWorkConection> m_connections; //保存获取到的要显示到“选择网卡”菜单项中的所有网络连接
     MIB_IFTABLE* m_pIfTable;
@@ -215,6 +218,7 @@ public:
     afx_msg void OnRButtonUp(UINT nFlags, CPoint point);
     afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
     afx_msg void OnNetworkInfo();
+    afx_msg void OnResourceUsage();
     afx_msg void OnAlwaysOnTop();
     afx_msg void OnTransparency100();
     afx_msg void OnTransparency80();

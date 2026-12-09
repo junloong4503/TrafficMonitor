@@ -358,14 +358,24 @@ BOOL CTaskBarSettingsDlg::OnInitDialog()
         m_atuo_adapt_light_theme_chk.EnableWindow(FALSE);
     }
 
-    m_double_click_combo.AddString(CCommon::LoadText(IDS_OPEN_CONNECTION_DETIAL));
-    m_double_click_combo.AddString(CCommon::LoadText(IDS_OPEN_HISTORICAL_TRAFFIC));
-    m_double_click_combo.AddString(CCommon::LoadText(IDS_SHOW_HIDE_CPU_MEMORY));
-    m_double_click_combo.AddString(CCommon::LoadText(IDS_OPEN_OPTION_SETTINGS));
-    m_double_click_combo.AddString(CCommon::LoadText(IDS_OPEN_TASK_MANAGER));
-    m_double_click_combo.AddString(CCommon::LoadText(IDS_SPECIFIC_APP));
-    m_double_click_combo.AddString(CCommon::LoadText(IDS_NONE));
-    m_double_click_combo.SetCurSel(static_cast<int>(m_data.double_click_action));
+    const std::pair<const wchar_t*, DoubleClickAction> double_click_actions[] = {
+        { IDS_RESOURCE_USAGE, DoubleClickAction::RESOURCE_USAGE },
+        { IDS_OPEN_CONNECTION_DETIAL, DoubleClickAction::CONNECTION_INFO },
+        { IDS_OPEN_HISTORICAL_TRAFFIC, DoubleClickAction::HISTORY_TRAFFIC },
+        { IDS_SHOW_HIDE_CPU_MEMORY, DoubleClickAction::SHOW_MORE_INFO },
+        { IDS_OPEN_OPTION_SETTINGS, DoubleClickAction::OPTIONS },
+        { IDS_OPEN_TASK_MANAGER, DoubleClickAction::TASK_MANAGER },
+        { IDS_SPECIFIC_APP, DoubleClickAction::SEPCIFIC_APP },
+        { IDS_NONE, DoubleClickAction::NONE }
+    };
+    for (const auto& action : double_click_actions)
+    {
+        const int index = m_double_click_combo.AddString(CCommon::LoadText(action.first));
+        m_double_click_combo.SetItemData(index, static_cast<DWORD_PTR>(action.second));
+        if (m_data.double_click_action == action.second ||
+            (m_data.double_click_action == DoubleClickAction::CHANGE_SKIN && action.second == DoubleClickAction::NONE))
+            m_double_click_combo.SetCurSel(index);
+    }
 
     m_digit_number_combo.AddString(_T("3"));
     m_digit_number_combo.AddString(_T("4"));
@@ -695,7 +705,9 @@ void CTaskBarSettingsDlg::OnBnClickedSpecifyEachItemColorCheck()
 void CTaskBarSettingsDlg::OnCbnSelchangeDoubleClickCombo()
 {
     // TODO: 在此添加控件通知处理程序代码
-    m_data.double_click_action = static_cast<DoubleClickAction>(m_double_click_combo.GetCurSel());
+    const int selection = m_double_click_combo.GetCurSel();
+    if (selection != CB_ERR)
+        m_data.double_click_action = static_cast<DoubleClickAction>(m_double_click_combo.GetItemData(selection));
     EnableControl();
 }
 

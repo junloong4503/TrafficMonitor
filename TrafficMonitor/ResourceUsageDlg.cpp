@@ -14,6 +14,7 @@ namespace
     constexpr UINT interval_command = 200;
     constexpr UINT limit_command = 300;
     constexpr UINT refresh_command = 400;
+    constexpr UINT open_location_command = 500;
 }
 
 CResourceUsageDlg::CResourceUsageDlg() : CBaseDialog(IDD_RESOURCE_USAGE_DIALOG)
@@ -181,14 +182,41 @@ void CResourceUsageDlg::OnColumnClick(NMHDR* header, LRESULT* result)
 
 void CResourceUsageDlg::OnContextMenu(CWnd* window, CPoint point)
 {
+    DWORD target_pid{};
     if (point == CPoint(-1, -1))
     {
         CRect rect;
         m_list.GetWindowRect(&rect);
         point = rect.CenterPoint();
+        const int selected = m_list.GetNextItem(-1, LVNI_SELECTED);
+        if (selected >= 0)
+            target_pid = static_cast<DWORD>(m_list.GetItemData(selected));
     }
+    else
+    {
+        CPoint client_point = point;
+        m_list.ScreenToClient(&client_point);
+        const int clicked = m_list.HitTest(client_point);
+        if (clicked >= 0)
+        {
+            m_list.SetItemState(-1, 0, LVIS_SELECTED);
+            m_list.SetItemState(clicked, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+            target_pid = static_cast<DWORD>(m_list.GetItemData(clicked));
+        }
+        else
+        {
+            const int selected = m_list.GetNextItem(-1, LVNI_SELECTED);
+            if (selected >= 0)
+                target_pid = static_cast<DWORD>(m_list.GetItemData(selected));
+        }
+    }
+    std::wstring target_path;
+    if (target_pid != 0)
+        CProcessResourceMonitor::GetProcessImagePath(target_pid, target_path);
     CMenu menu, sorting, refresh, count;
     menu.CreatePopupMenu();
+    menu.AppendMenu(MF_STRING | (!target_path.empty() ? 0 : MF_GRAYED), open_location_command, CCommon::LoadText(IDS_RESOURCE_OPEN_LOCATION));
+    menu.AppendMenu(MF_SEPARATOR);
     sorting.CreatePopupMenu();
     refresh.CreatePopupMenu();
     count.CreatePopupMenu();
@@ -238,6 +266,11 @@ void CResourceUsageDlg::OnContextMenu(CWnd* window, CPoint point)
     }
     else if (command == refresh_command)
         Refresh();
+    else if (command == open_location_command && !target_path.empty())
+    {
+        const std::wstring args = L"/select,\"" + target_path + L"\"";
+        ShellExecuteW(nullptr, L"open", L"explorer.exe", args.c_str(), nullptr, SW_SHOWNORMAL);
+    }
 }
 
 void CResourceUsageDlg::SavePreferences()

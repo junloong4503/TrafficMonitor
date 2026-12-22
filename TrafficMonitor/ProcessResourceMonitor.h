@@ -27,6 +27,7 @@ class CProcessResourceMonitor
 public:
     bool Sample(std::vector<ProcessResourceUsage>& processes);
     void Reset();
+    static bool GetProcessImagePath(DWORD pid, std::wstring& path);
     bool StartNetworkMonitoring() { return m_network.Start(); }
     ULONG GetNetworkError() const { return m_network.GetError(); }
     // A zero limit returns every process, which is also the default.

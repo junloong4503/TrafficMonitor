@@ -150,6 +150,22 @@ void CProcessResourceMonitor::Reset()
     m_previous_counter = 0;
 }
 
+bool CProcessResourceMonitor::GetProcessImagePath(DWORD pid, std::wstring& path)
+{
+    HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (process == nullptr)
+        return false;
+    std::wstring buffer(32768, L'\0');
+    DWORD size = static_cast<DWORD>(buffer.size());
+    const bool ok = QueryFullProcessImageNameW(process, 0, &buffer[0], &size) != FALSE;
+    CloseHandle(process);
+    if (!ok)
+        return false;
+    buffer.resize(size);
+    path = std::move(buffer);
+    return true;
+}
+
 std::vector<ProcessResourceUsage> CProcessResourceMonitor::TopProcesses(
     const std::vector<ProcessResourceUsage>& processes, ProcessResourceMetric metric, size_t limit)
 {

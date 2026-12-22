@@ -109,6 +109,16 @@ namespace
         }
     }
 
+    void TestProcessImagePaths()
+    {
+        std::wstring path;
+        wchar_t module_path[MAX_PATH]{};
+        Check(GetModuleFileNameW(nullptr, module_path, MAX_PATH) != 0, "module path fixture");
+        Check(CProcessResourceMonitor::GetProcessImagePath(GetCurrentProcessId(), path), "own process path");
+        Check(_wcsicmp(path.c_str(), module_path) == 0, "own process path matches the executable");
+        Check(!CProcessResourceMonitor::GetProcessImagePath(0xFFFFFFFF, path), "invalid PID has no path");
+    }
+
     const ProcessResourceUsage& Self(const std::vector<ProcessResourceUsage>& processes)
     {
         const auto self = std::find_if(processes.begin(), processes.end(), [](const auto& process) {
@@ -165,6 +175,7 @@ int main(int argc, char** argv)
     {
         TestRankings();
         TestNetworkEvents();
+        TestProcessImagePaths();
         TestLiveSampling();
         TestLiveNetwork(argc > 1 && std::string(argv[1]) == "--require-network");
         std::cout << "Process resource monitor tests passed.\n";
